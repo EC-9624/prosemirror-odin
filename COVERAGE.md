@@ -1,0 +1,827 @@
+# Upstream behavioral harness
+
+Every test and relative test helper from the six pinned packages is in `conformance/upstream-tests/`. Each row counts runtime-registered cases, including generated names. Every case runs its original reference body and enters the Odin harness. **Verified** requires an independent Odin comparison; **failing** means a comparison differed; **unsupported** means the native path could not exercise the entire test (missing API, schema, or harness binding). JS fixture construction alone cannot pass a test. The 103 DOM cases run against JSDOM in the reference pass; they are outside the headless library scope.
+
+| Package | Cases | Verified | Failing | Unsupported |
+| --- | ---: | ---: | ---: | ---: |
+| commands 1.7.2 | 134 | 134 | 0 | 0 |
+| history 1.5.2 | 30 | 30 | 0 | 0 |
+| model 1.25.13 | 311 | 208 | 0 | 103 |
+| schema-list 1.6.1 | 38 | 38 | 0 | 0 |
+| state 1.4.4 | 35 | 35 | 0 | 0 |
+| transform 1.12.7 | 258 | 258 | 0 | 0 |
+| **Total** | 806 | 703 | 0 | 103 |
+| Headless (excluding model/test/test-dom.ts) | 703 | 703 | 0 | 0 |
+
+Separately, 6609 distinct (case, step input) observations across 332 tests were independently replayed in Odin; 0 differed. This checks application, inverse and map ranges even when Odin lacks the higher-level API. Replaying a supplied step does not verify its generation.
+
+`make conformance-headless` requires every headless case to be verified. `make coverage` checks every individual status against this baseline, including the DOM cases. `make conformance` additionally requires the DOM cases to pass. Run `node conformance/coverage.mjs --case 'name substring'` for the observed difference or first missing operation and `--list` for all outcomes. Pass `--verify-sources` to compare the vendored files with their exact Git objects. Use `--update` only after reviewing a changed result.
+
+## Case inventory
+
+- verified: `commands/test/test-commands.ts` — joinBackward / can join paragraphs [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — joinBackward / can join out of a nested node [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — joinBackward / moves a block into an adjacent wrapper [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — joinBackward / moves a block into an adjacent wrapper from another wrapper [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — joinBackward / joins the wrapper to a subsequent one if applicable [step replay: 2/2]
+- verified: `commands/test/test-commands.ts` — joinBackward / moves a block into a list item [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — joinBackward / joins lists [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — joinBackward / joins list items [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — joinBackward / lifts out of a list at the start [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — joinBackward / joins lists before and after [step replay: 2/2]
+- verified: `commands/test/test-commands.ts` — joinBackward / deletes leaf nodes before [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — joinBackward / lifts before it deletes [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — joinBackward / does nothing at start of doc
+- verified: `commands/test/test-commands.ts` — joinBackward / can join single-textblock-child nodes
+- verified: `commands/test/test-commands.ts` — joinBackward / doesn't return true on empty blocks that can't be deleted
+- verified: `commands/test/test-commands.ts` — joinBackward / doesn't join surrounding nodes of different types [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — joinTextblockBackward / can join paragraphs [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — joinTextblockBackward / can join if second block is wrapped [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — joinTextblockBackward / can join if first block is wrapped [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — joinTextblockBackward / does nothing at start of doc
+- verified: `commands/test/test-commands.ts` — joinTextblockBackward / can join if inside a nested block [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — selectNodeBackward / selects the node before the cut
+- verified: `commands/test/test-commands.ts` — selectNodeBackward / does nothing when not at the start of the textblock
+- verified: `commands/test/test-commands.ts` — deleteSelection / deletes part of a text node [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — deleteSelection / can delete across blocks [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — deleteSelection / deletes node selections [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — deleteSelection / moves selection after deleted node [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — deleteSelection / moves selection before deleted node at end [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — joinForward / joins two textblocks [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — joinForward / keeps type of second node when first is empty [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — joinForward / clears nodes from joined node that wouldn't be allowed in target node [step replay: 2/2]
+- verified: `commands/test/test-commands.ts` — joinForward / does nothing at the end of the document
+- verified: `commands/test/test-commands.ts` — joinForward / deletes a leaf node after the current block [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — joinForward / pulls the next block into the current list item [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — joinForward / joins two blocks inside of a list item [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — joinForward / pulls the next block into a blockquote [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — joinForward / joins two blockquotes [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — joinForward / pulls the next block outside of a wrapping blockquote [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — joinForward / joins two lists [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — joinForward / does nothing in a nested node at the end of the document
+- verified: `commands/test/test-commands.ts` — joinForward / deletes a leaf node at the end of the document [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — joinForward / moves before it deletes a leaf node [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — joinForward / does nothing when it can't join
+- verified: `commands/test/test-commands.ts` — joinTextblockForward / can join paragraphs [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — joinTextblockForward / can join if second block is wrapped [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — joinTextblockForward / can join if first block is wrapped [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — joinTextblockForward / does nothing at end of doc
+- verified: `commands/test/test-commands.ts` — selectNodeForward / selects the next node
+- verified: `commands/test/test-commands.ts` — selectNodeForward / does nothing at end of document
+- verified: `commands/test/test-commands.ts` — joinUp / joins identical parent blocks [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — joinUp / does nothing in the first block
+- verified: `commands/test/test-commands.ts` — joinUp / joins lists [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — joinUp / joins list items [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — joinUp / doesn't look at ancestors when a block is selected
+- verified: `commands/test/test-commands.ts` — joinUp / can join selected block nodes [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — joinDown / joins parent blocks [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — joinDown / doesn't join with the block before
+- verified: `commands/test/test-commands.ts` — joinDown / joins lists [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — joinDown / joins list items [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — joinDown / doesn't look at parent nodes of a selected node
+- verified: `commands/test/test-commands.ts` — joinDown / can join selected nodes [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — lift / lifts out of a parent block [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — lift / splits the parent block when necessary [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — lift / can lift out of a list [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — lift / does nothing for a top-level block
+- verified: `commands/test/test-commands.ts` — lift / lifts out of the innermost parent [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — lift / can lift a node selection [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — lift / lifts out of a nested list [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — wrapIn / can wrap a paragraph [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — wrapIn / wraps multiple pragraphs [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — wrapIn / wraps an already wrapped node [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — wrapIn / can wrap a node selection [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — splitBlock / splits a paragraph at the end [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — splitBlock / split a pragraph in the middle [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — splitBlock / splits a paragraph from a heading [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — splitBlock / splits a heading in two when in the middle [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — splitBlock / deletes selected content [step replay: 2/2]
+- verified: `commands/test/test-commands.ts` — splitBlock / splits a parent block when a node is selected [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — splitBlock / doesn't split the parent block when at the start
+- verified: `commands/test/test-commands.ts` — splitBlock / splits off a normal paragraph when splitting at the start of a textblock [step replay: 2/2]
+- verified: `commands/test/test-commands.ts` — splitBlock / splits a paragraph from a heading when a double heading isn't allowed
+- verified: `commands/test/test-commands.ts` — splitBlock / won't try to reset the type of an empty leftover when the schema forbids it
+- verified: `commands/test/test-commands.ts` — splitBlock / can split an inline node
+- verified: `commands/test/test-commands.ts` — splitBlock / prefers textblocks
+- verified: `commands/test/test-commands.ts` — splitBlock / can handle selection deletion dropping wrapper nodes [step replay: 2/2]
+- verified: `commands/test/test-commands.ts` — splitBlockAs / splits to the appropriate type [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — splitBlockAs / passes an end-of-block flag [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — splitBlockKeepMarks / keeps marks when used after marked text [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — splitBlockKeepMarks / preserves the stored marks [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — liftEmptyBlock / splits the parent block when there are sibling before [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — liftEmptyBlock / lifts the last child out of its parent [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — liftEmptyBlock / lifts an only child [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — liftEmptyBlock / does not violate schema constraints
+- verified: `commands/test/test-commands.ts` — liftEmptyBlock / lifts out of a list [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — createParagraphNear / creates a paragraph before a selected node at the start of the doc [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — createParagraphNear / creates a paragraph after a lone selected node [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — createParagraphNear / creates a paragraph after selected nodes not at the start of the doc [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — setBlockType / can change the type of a paragraph [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — setBlockType / can change the type of a code block [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — setBlockType / can make a heading into a paragraph [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — setBlockType / preserves marks [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — setBlockType / acts on node selections [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — setBlockType / can make a block a code block [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — setBlockType / clears marks when necessary [step replay: 2/2]
+- verified: `commands/test/test-commands.ts` — setBlockType / acts on multiple blocks when possible [step replay: 3/3]
+- verified: `commands/test/test-commands.ts` — setBlockType / returns false when all textblocks in the selection are already this type
+- verified: `commands/test/test-commands.ts` — setBlockType / returns false when the selected blocks can't be changed
+- verified: `commands/test/test-commands.ts` — selectParentNode / selects the whole textblock
+- verified: `commands/test/test-commands.ts` — selectParentNode / goes one level up when on a block
+- verified: `commands/test/test-commands.ts` — selectParentNode / goes further up
+- verified: `commands/test/test-commands.ts` — selectParentNode / stops at the top level
+- verified: `commands/test/test-commands.ts` — autoJoin / joins lists when deleting a paragraph between them [step replay: 2/2]
+- verified: `commands/test/test-commands.ts` — autoJoin / doesn't join lists when deleting an item inside of them [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — autoJoin / joins lists when wrapping a paragraph after them in a list [step replay: 2/2]
+- verified: `commands/test/test-commands.ts` — autoJoin / joins lists when wrapping a paragraph between them in a list [step replay: 3/3]
+- verified: `commands/test/test-commands.ts` — autoJoin / joins lists when lifting a list between them [step replay: 3/3]
+- verified: `commands/test/test-commands.ts` — toggleMark / can add a mark [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — toggleMark / can stack marks [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — toggleMark / can remove marks [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — toggleMark / can toggle pending marks
+- verified: `commands/test/test-commands.ts` — toggleMark / skips whitespace at selection ends when adding marks [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — toggleMark / doesn't skip whitespace-only selections [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — toggleMark / includes whitespace when asked [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — toggleMark / can add marks with remove-when-present off [step replay: 2/2]
+- verified: `commands/test/test-commands.ts` — toggleMark / can remove marks with remove-when-present off [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — toggleMark / can remove marks with trailing space when remove-when-present is off [step replay: 1/1]
+- verified: `commands/test/test-commands.ts` — toggleMark / enters inline atoms by default
+- verified: `commands/test/test-commands.ts` — toggleMark / doesn't enter inline atoms to add a mark when told not to
+- verified: `commands/test/test-commands.ts` — toggleMark / can apply styles inside inline atoms
+- verified: `commands/test/test-commands.ts` — toggleMark / can add a mark even if already active inside an inline atom
+- verified: `commands/test/test-commands.ts` — toggleMark / doesn't enter inline atoms to remove a mark when told not to
+- verified: `commands/test/test-commands.ts` — selectTextblockStart and selectTextblockEnd / can move the cursor when the selection is empty
+- verified: `commands/test/test-commands.ts` — selectTextblockStart and selectTextblockEnd / can move the cursor when the selection is not empty
+- verified: `commands/test/test-commands.ts` — selectTextblockStart and selectTextblockEnd / can move the cursor when the selection crosses multiple text blocks
+- verified: `history/test/test-history.ts` — history / enables undo [step replay: 3/3]
+- verified: `history/test/test-history.ts` — history / enables redo [step replay: 4/4]
+- verified: `history/test/test-history.ts` — history / tracks multiple levels of history [step replay: 6/6]
+- verified: `history/test/test-history.ts` — history / starts a new event when newGroupDelay elapses [step replay: 5/5]
+- verified: `history/test/test-history.ts` — history / starts a new event for non-adjacent changes [step replay: 2/2]
+- verified: `history/test/test-history.ts` — history / doesn't get confused by non-replacement steps when checking adjacency [step replay: 3/3]
+- verified: `history/test/test-history.ts` — history / allows changes that aren't part of the history [step replay: 4/4]
+- verified: `history/test/test-history.ts` — history / doesn't get confused by an undo not adding any redo item [step replay: 4/4]
+- verified: `history/test/test-history.ts` — history / can handle complex editing sequences [step replay: 8/8]
+- verified: `history/test/test-history.ts` — history / can handle complex editing sequences with compression [step replay: 8/8]
+- verified: `history/test/test-history.ts` — history / supports overlapping edits [step replay: 2/2]
+- verified: `history/test/test-history.ts` — history / supports overlapping edits that aren't collapsed [step replay: 5/5]
+- verified: `history/test/test-history.ts` — history / supports overlapping unsynced deletes [step replay: 4/4]
+- verified: `history/test/test-history.ts` — history / can go back and forth through history multiple times [step replay: 12/12]
+- verified: `history/test/test-history.ts` — history / supports non-tracked changes next to tracked changes [step replay: 4/4]
+- verified: `history/test/test-history.ts` — history / can go back and forth through history when preserving items [step replay: 16/16]
+- verified: `history/test/test-history.ts` — history / restores selection on undo [step replay: 3/3]
+- verified: `history/test/test-history.ts` — history / rebases selection on undo [step replay: 4/4]
+- verified: `history/test/test-history.ts` — history / handles change overwriting in item-preserving mode [step replay: 6/6]
+- verified: `history/test/test-history.ts` — history / supports querying for the undo and redo depth [step replay: 4/4]
+- verified: `history/test/test-history.ts` — history / all functions gracefully handle EditorStates without history
+- verified: `history/test/test-history.ts` — history / truncates history [step replay: 39/39]
+- verified: `history/test/test-history.ts` — history / supports transactions with multiple steps [step replay: 6/6]
+- verified: `history/test/test-history.ts` — history / combines appended transactions in the event started by the base transaction [step replay: 4/4]
+- verified: `history/test/test-history.ts` — history / includes transactions appended to undo in the redo history [step replay: 8/8]
+- verified: `history/test/test-history.ts` — history / doesn't close the history on appended transactions [step replay: 6/6]
+- verified: `history/test/test-history.ts` — history / supports rebasing [step replay: 6/6]
+- verified: `history/test/test-history.ts` — history / properly maps selection when rebasing [step replay: 5/5]
+- verified: `history/test/test-history.ts` — history / can undo mark replacement [step replay: 3/3]
+- verified: `history/test/test-history.ts` — history / sets the selection near the change when redoing [step replay: 4/4]
+- verified: `model/test/test-content.ts` — ContentMatch / matchType / accepts empty content for the empty expr
+- verified: `model/test/test-content.ts` — ContentMatch / matchType / doesn't accept content in the empty expr
+- verified: `model/test/test-content.ts` — ContentMatch / matchType / matches nothing to an asterisk
+- verified: `model/test/test-content.ts` — ContentMatch / matchType / matches one element to an asterisk
+- verified: `model/test/test-content.ts` — ContentMatch / matchType / matches multiple elements to an asterisk
+- verified: `model/test/test-content.ts` — ContentMatch / matchType / only matches appropriate elements to an asterisk
+- verified: `model/test/test-content.ts` — ContentMatch / matchType / matches group members to a group
+- verified: `model/test/test-content.ts` — ContentMatch / matchType / doesn't match non-members to a group
+- verified: `model/test/test-content.ts` — ContentMatch / matchType / matches an element to a choice expression
+- verified: `model/test/test-content.ts` — ContentMatch / matchType / doesn't match unmentioned elements to a choice expr
+- verified: `model/test/test-content.ts` — ContentMatch / matchType / matches a simple sequence
+- verified: `model/test/test-content.ts` — ContentMatch / matchType / fails when a sequence is too long
+- verified: `model/test/test-content.ts` — ContentMatch / matchType / fails when a sequence is too short
+- verified: `model/test/test-content.ts` — ContentMatch / matchType / fails when a sequence starts incorrectly
+- verified: `model/test/test-content.ts` — ContentMatch / matchType / accepts a sequence asterisk matching zero elements
+- verified: `model/test/test-content.ts` — ContentMatch / matchType / accepts a sequence asterisk matching multiple elts
+- verified: `model/test/test-content.ts` — ContentMatch / matchType / accepts a sequence plus matching one element
+- verified: `model/test/test-content.ts` — ContentMatch / matchType / accepts a sequence plus matching multiple elts
+- verified: `model/test/test-content.ts` — ContentMatch / matchType / fails when a sequence plus has no elements
+- verified: `model/test/test-content.ts` — ContentMatch / matchType / fails when a sequence plus misses its start
+- verified: `model/test/test-content.ts` — ContentMatch / matchType / accepts an optional element being present
+- verified: `model/test/test-content.ts` — ContentMatch / matchType / accepts an optional element being missing
+- verified: `model/test/test-content.ts` — ContentMatch / matchType / fails when an optional element is present twice
+- verified: `model/test/test-content.ts` — ContentMatch / matchType / accepts a nested repeat
+- verified: `model/test/test-content.ts` — ContentMatch / matchType / fails on extra input after a nested repeat
+- verified: `model/test/test-content.ts` — ContentMatch / matchType / accepts a matching count
+- verified: `model/test/test-content.ts` — ContentMatch / matchType / rejects a count that comes up short
+- verified: `model/test/test-content.ts` — ContentMatch / matchType / rejects a count that has too many elements
+- verified: `model/test/test-content.ts` — ContentMatch / matchType / accepts a count on the lower bound
+- verified: `model/test/test-content.ts` — ContentMatch / matchType / accepts a count on the upper bound
+- verified: `model/test/test-content.ts` — ContentMatch / matchType / accepts a count between the bounds
+- verified: `model/test/test-content.ts` — ContentMatch / matchType / rejects a sequence with too few elements
+- verified: `model/test/test-content.ts` — ContentMatch / matchType / rejects a sequence with too many elements
+- verified: `model/test/test-content.ts` — ContentMatch / matchType / rejects a sequence with a bad element after it
+- verified: `model/test/test-content.ts` — ContentMatch / matchType / accepts a sequence with a matching element after it
+- verified: `model/test/test-content.ts` — ContentMatch / matchType / accepts an open range
+- verified: `model/test/test-content.ts` — ContentMatch / matchType / accepts an open range matching many
+- verified: `model/test/test-content.ts` — ContentMatch / matchType / rejects an open range with too few elements
+- verified: `model/test/test-content.ts` — ContentMatch / fillBefore / returns the empty fragment when things match
+- verified: `model/test/test-content.ts` — ContentMatch / fillBefore / adds a node when necessary
+- verified: `model/test/test-content.ts` — ContentMatch / fillBefore / accepts an asterisk across the bound
+- verified: `model/test/test-content.ts` — ContentMatch / fillBefore / accepts an asterisk only on the left
+- verified: `model/test/test-content.ts` — ContentMatch / fillBefore / accepts an asterisk only on the right
+- verified: `model/test/test-content.ts` — ContentMatch / fillBefore / accepts an asterisk with no elements
+- verified: `model/test/test-content.ts` — ContentMatch / fillBefore / accepts a plus across the bound
+- verified: `model/test/test-content.ts` — ContentMatch / fillBefore / adds an element for a content-less plus
+- verified: `model/test/test-content.ts` — ContentMatch / fillBefore / fails for a mismatched plus
+- verified: `model/test/test-content.ts` — ContentMatch / fillBefore / accepts asterisk with content on both sides
+- verified: `model/test/test-content.ts` — ContentMatch / fillBefore / accepts asterisk with no content after
+- verified: `model/test/test-content.ts` — ContentMatch / fillBefore / accepts plus with content on both sides
+- verified: `model/test/test-content.ts` — ContentMatch / fillBefore / accepts plus with no content after
+- verified: `model/test/test-content.ts` — ContentMatch / fillBefore / adds elements to match a count
+- verified: `model/test/test-content.ts` — ContentMatch / fillBefore / fails when there are too many elements
+- verified: `model/test/test-content.ts` — ContentMatch / fillBefore / adds elements for two counted groups
+- verified: `model/test/test-content.ts` — ContentMatch / fillBefore / doesn't include optional elements
+- verified: `model/test/test-content.ts` — ContentMatch / fillBefore / completes a sequence
+- verified: `model/test/test-content.ts` — ContentMatch / fillBefore / accepts plus across two bounds
+- verified: `model/test/test-content.ts` — ContentMatch / fillBefore / fills a plus from empty input
+- verified: `model/test/test-content.ts` — ContentMatch / fillBefore / completes a count
+- verified: `model/test/test-content.ts` — ContentMatch / fillBefore / fails on non-matching elements
+- verified: `model/test/test-content.ts` — ContentMatch / fillBefore / completes a plus across two bounds
+- verified: `model/test/test-content.ts` — ContentMatch / fillBefore / refuses to complete an overflown count across two bounds
+- verified: `model/test/test-diff.ts` — Fragment / findDiffStart / returns null for identical nodes
+- verified: `model/test/test-diff.ts` — Fragment / findDiffStart / notices when one node is longer
+- verified: `model/test/test-diff.ts` — Fragment / findDiffStart / notices when one node is shorter
+- verified: `model/test/test-diff.ts` — Fragment / findDiffStart / notices differing marks
+- verified: `model/test/test-diff.ts` — Fragment / findDiffStart / stops at longer text
+- verified: `model/test/test-diff.ts` — Fragment / findDiffStart / stops at a different character
+- verified: `model/test/test-diff.ts` — Fragment / findDiffStart / stops at a different node type
+- verified: `model/test/test-diff.ts` — Fragment / findDiffStart / works when the difference is at the start
+- verified: `model/test/test-diff.ts` — Fragment / findDiffStart / notices a different attribute
+- verified: `model/test/test-diff.ts` — Fragment / findDiffStart / doesn't start in the middle of a surrogate pair
+- verified: `model/test/test-diff.ts` — Fragment / findDiffEnd / returns null when there is no difference
+- verified: `model/test/test-diff.ts` — Fragment / findDiffEnd / notices when the second doc is longer
+- verified: `model/test/test-diff.ts` — Fragment / findDiffEnd / notices when the second doc is shorter
+- verified: `model/test/test-diff.ts` — Fragment / findDiffEnd / notices different styles
+- verified: `model/test/test-diff.ts` — Fragment / findDiffEnd / spots longer text
+- verified: `model/test/test-diff.ts` — Fragment / findDiffEnd / spots different text
+- verified: `model/test/test-diff.ts` — Fragment / findDiffEnd / notices different nodes
+- verified: `model/test/test-diff.ts` — Fragment / findDiffEnd / notices a difference at the end
+- verified: `model/test/test-diff.ts` — Fragment / findDiffEnd / handles a similar start
+- verified: `model/test/test-diff.ts` — Fragment / findDiffEnd / doesn't end in the middle of a surrogate pair
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / can represent simple node (`DOMSerializer.fromSchema`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / can represent a line break (`DOMSerializer.fromSchema`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / can represent an image (`DOMSerializer.fromSchema`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / joins styles (`DOMSerializer.fromSchema`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / can represent links (`DOMSerializer.fromSchema`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / can represent and unordered list (`DOMSerializer.fromSchema`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / can represent an ordered list (`DOMSerializer.fromSchema`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / can represent a blockquote (`DOMSerializer.fromSchema`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / can represent a nested blockquote (`DOMSerializer.fromSchema`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / can represent headings (`DOMSerializer.fromSchema`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / can represent inline code (`DOMSerializer.fromSchema`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / can represent a code block (`DOMSerializer.fromSchema`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / supports leaf nodes in marks (`DOMSerializer.fromSchema`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / doesn't collapse non-breaking spaces (`DOMSerializer.fromSchema`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / can parse marks on block nodes (`DOMSerializer.fromSchema`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / parses unique, non-exclusive, same-typed marks (`NodeType.createAndFill`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / serializes non-spanning marks correctly (`DOMSerializer.fromSchema`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / serializes an element and an attribute with XML namespace (`DOMSerializer.fromSchema`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / can recover a list item (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / wraps a list item in a list (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / can turn divs into paragraphs (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / interprets <i> and <b> as emphasis and strong (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / wraps stray text in a paragraph (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / ignores an extra wrapping <div> (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / ignores meaningless whitespace (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / removes whitespace after a hard break (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / converts br nodes to newlines when they would otherwise be ignored (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / finds a valid place for invalid content (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / moves nodes up when they don't fit the current context (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / doesn't ignore whitespace-only text nodes (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / can handle stray tab characters (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / normalizes random spaces (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / can parse an empty code block (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / preserves trailing space in a code block (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / normalizes newlines when preserving whitespace (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / ignores <script> tags (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / can handle a head/body input structure (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / only applies a mark once (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / interprets font-style: italic as em (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / interprets font-weight: bold as strong (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / allows clearing of pending marks (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / allo clearing of active marks (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / ignores unknown inline tags (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / can add marks specified before their parent node is opened (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / keeps applying a mark for the all of the node's content (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / doesn't ignore whitespace-only nodes in preserveWhitespace full mode (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / closes block with inline content on seeing block-level children (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / can move a block node out of a paragraph (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / accepts the topNode option (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / accepts the topMatch option (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / accepts from and to options (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / accepts the preserveWhitespace option (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / can parse an open slice (`DOMParser.parseSlice`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / will accept weird siblings (`DOMParser.parseSlice`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / will open all the way to the inner nodes (`DOMParser.parseSlice`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / accepts content open to the left (`DOMParser.parseSlice`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / accepts content open to the right (`DOMParser.parseSlice`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / will create textblocks for block nodes (`DOMParser.parseSlice`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / can parse marks at the start of defaulted textblocks (`DOMParser.parseSlice`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / will not apply invalid marks to nodes (`DOMParser.parseSlice`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / will apply pending marks from parents to all children (`DOMParser.parseSlice`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / can parse nested mark with same type (`DOMParser.parseSlice`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / drops block-level whitespace (`DOMParser.parseSlice`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / keeps whitespace in inline elements (`DOMParser.parseSlice`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / can parse nested mark with same type but different attrs (`DOMParser.fromSchema`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / can temporary shadow a mark with another configuration of the same type (`DOMParser.fromSchema`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / can find a position at the start of a paragraph (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / can find a position at the end of a paragraph (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / can find a position inside text (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / can find a position inside an ignored node (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / can find a position between nodes (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / can find a position at the start of the document (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / can find a position at the end of the document (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / uses a custom top node when parsing (`DOMSerializer.fromSchema`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / recognizes context restrictions (`DOMParser.schemaRules`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / accepts group names in contexts (`DOMParser.schemaRules`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / understands nested context restrictions (`DOMParser.schemaRules`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / understands double slashes in context restrictions (`DOMParser.schemaRules`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / understands pipes in context restrictions (`DOMParser.schemaRules`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / uses the passed context (`DOMParser.schemaRules`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / uses the passed context when parsing a slice (`DOMParser.schemaRules`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / can close parent nodes from a rule (`DOMParser.schemaRules`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / supports non-consuming node rules (`DOMParser.schemaRules`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / supports non-consuming style rules (`DOMParser.schemaRules`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / doesn't get confused by nested mark tags (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / ignores styles on skipped nodes (`DOMParser.parse`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / preserves whitespace in <pre> elements (`DOMParser.fromSchema`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / preserves whitespace in nodes styled with white-space (`no Odin observation: DOMParser / parse / preserves whitespace in nodes styled with white-space`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / parse / inserts line break replacements (`DOMParser.fromSchema`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / schemaRules / defaults to schema order (`DOMParser.schemaRules`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / schemaRules / understands priority (`DOMParser.schemaRules`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / schemaRules / includes nodes when namespace is correct (`DOMParser.fromSchema`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / schemaRules / excludes nodes when namespace is wrong (`DOMParser.fromSchema`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / schemaRules / excludes nodes when namespace is absent (`DOMParser.fromSchema`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / schemaRules / excludes nodes when namespace is wrong and xhtml (`DOMParser.fromSchema`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / schemaRules / excludes nodes when namespace is wrong and empty (`DOMParser.fromSchema`)
+- unsupported: `model/test/test-dom.ts` — DOMParser / schemaRules / includes nodes when namespace is correct and empty (`DOMParser.fromSchema`)
+- unsupported: `model/test/test-dom.ts` — DOMSerializer / can omit a mark (`DOMSerializer.serializeNode`)
+- unsupported: `model/test/test-dom.ts` — DOMSerializer / doesn't split other marks for omitted marks (`DOMSerializer.serializeNode`)
+- unsupported: `model/test/test-dom.ts` — DOMSerializer / can render marks with complex structure (`DOMSerializer`)
+- unsupported: `model/test/test-dom.ts` — DOMSerializer / supports {dom, contentDOM} DOMOutputSpec with element nodes (`DOMSerializer.fromSchema`)
+- unsupported: `model/test/test-dom.ts` — DOMSerializer / supports raw HTMLElement DOMOutputSpec (`DOMSerializer.fromSchema`)
+- unsupported: `model/test/test-dom.ts` — DOMSerializer / refuses to use values from attributes as DOM specs (`DOMSerializer`)
+- verified: `model/test/test-mark.ts` — Mark / create / checks attributes on mark creation
+- verified: `model/test/test-mark.ts` — Mark / sameSet / returns true for two empty sets
+- verified: `model/test/test-mark.ts` — Mark / sameSet / returns true for simple identical sets
+- verified: `model/test/test-mark.ts` — Mark / sameSet / returns false for different sets
+- verified: `model/test/test-mark.ts` — Mark / sameSet / returns false when set size differs
+- verified: `model/test/test-mark.ts` — Mark / sameSet / recognizes identical links in set
+- verified: `model/test/test-mark.ts` — Mark / sameSet / recognizes different links in set
+- verified: `model/test/test-mark.ts` — Mark / eq / considers identical links to be the same
+- verified: `model/test/test-mark.ts` — Mark / eq / considers different links to differ
+- verified: `model/test/test-mark.ts` — Mark / eq / considers links with different titles to differ
+- verified: `model/test/test-mark.ts` — Mark / addToSet / can add to the empty set
+- verified: `model/test/test-mark.ts` — Mark / addToSet / is a no-op when the added thing is in set
+- verified: `model/test/test-mark.ts` — Mark / addToSet / adds marks with lower rank before others
+- verified: `model/test/test-mark.ts` — Mark / addToSet / adds marks with higher rank after others
+- verified: `model/test/test-mark.ts` — Mark / addToSet / replaces different marks with new attributes
+- verified: `model/test/test-mark.ts` — Mark / addToSet / does nothing when adding an existing link
+- verified: `model/test/test-mark.ts` — Mark / addToSet / puts code marks at the end
+- verified: `model/test/test-mark.ts` — Mark / addToSet / puts marks with middle rank in the middle
+- verified: `model/test/test-mark.ts` — Mark / addToSet / allows nonexclusive instances of marks with the same type
+- verified: `model/test/test-mark.ts` — Mark / addToSet / doesn't duplicate identical instances of nonexclusive marks
+- verified: `model/test/test-mark.ts` — Mark / addToSet / clears all others when adding a globally-excluding mark
+- verified: `model/test/test-mark.ts` — Mark / addToSet / does not allow adding another mark to a globally-excluding mark
+- verified: `model/test/test-mark.ts` — Mark / addToSet / does overwrite a globally-excluding mark when adding another instance
+- verified: `model/test/test-mark.ts` — Mark / addToSet / doesn't add anything when another mark excludes the added mark
+- verified: `model/test/test-mark.ts` — Mark / addToSet / remove excluded marks when adding a mark
+- verified: `model/test/test-mark.ts` — Mark / removeFromSet / is a no-op for the empty set
+- verified: `model/test/test-mark.ts` — Mark / removeFromSet / can remove the last mark from a set
+- verified: `model/test/test-mark.ts` — Mark / removeFromSet / is a no-op when the mark isn't in the set
+- verified: `model/test/test-mark.ts` — Mark / removeFromSet / can remove a mark with attributes
+- verified: `model/test/test-mark.ts` — Mark / removeFromSet / doesn't remove a mark when its attrs differ
+- verified: `model/test/test-mark.ts` — Mark / ResolvedPos.marks / recognizes a mark exists inside marked text
+- verified: `model/test/test-mark.ts` — Mark / ResolvedPos.marks / recognizes a mark doesn't exist in non-marked text
+- verified: `model/test/test-mark.ts` — Mark / ResolvedPos.marks / considers a mark active after the mark
+- verified: `model/test/test-mark.ts` — Mark / ResolvedPos.marks / considers a mark inactive before the mark
+- verified: `model/test/test-mark.ts` — Mark / ResolvedPos.marks / considers a mark active at the start of the textblock
+- verified: `model/test/test-mark.ts` — Mark / ResolvedPos.marks / notices that attributes differ
+- verified: `model/test/test-mark.ts` — Mark / ResolvedPos.marks / omits non-inclusive marks at end of mark
+- verified: `model/test/test-mark.ts` — Mark / ResolvedPos.marks / includes non-inclusive marks inside a text node
+- verified: `model/test/test-mark.ts` — Mark / ResolvedPos.marks / omits non-inclusive marks at the end of a line
+- verified: `model/test/test-mark.ts` — Mark / ResolvedPos.marks / includes non-inclusive marks between two marked nodes
+- verified: `model/test/test-mark.ts` — Mark / ResolvedPos.marks / excludes non-inclusive marks at a point where mark attrs change
+- verified: `model/test/test-node.ts` — Node / create / checks attributes on node creation
+- verified: `model/test/test-node.ts` — Node / toString / nests
+- verified: `model/test/test-node.ts` — Node / toString / shows inline children
+- verified: `model/test/test-node.ts` — Node / toString / shows marks
+- verified: `model/test/test-node.ts` — Node / cut / extracts a full block
+- verified: `model/test/test-node.ts` — Node / cut / cuts text
+- verified: `model/test/test-node.ts` — Node / cut / cuts deeply
+- verified: `model/test/test-node.ts` — Node / cut / works from the left
+- verified: `model/test/test-node.ts` — Node / cut / works to the right
+- verified: `model/test/test-node.ts` — Node / cut / preserves marks
+- verified: `model/test/test-node.ts` — Node / between / iterates over text
+- verified: `model/test/test-node.ts` — Node / between / descends multiple levels
+- verified: `model/test/test-node.ts` — Node / between / iterates over inline nodes
+- verified: `model/test/test-node.ts` — Node / textBetween / works when passing a custom function as leafText
+- verified: `model/test/test-node.ts` — Node / textBetween / works with leafText
+- verified: `model/test/test-node.ts` — Node / textBetween / should ignore leafText when passing a custom leafText
+- verified: `model/test/test-node.ts` — Node / textBetween / adds block separator around empty paragraphs
+- verified: `model/test/test-node.ts` — Node / textBetween / adds block separator around leaf nodes
+- verified: `model/test/test-node.ts` — Node / textBetween / doesn't add block separator around non-rendered leaf nodes
+- verified: `model/test/test-node.ts` — Node / textContent / works on a whole doc
+- verified: `model/test/test-node.ts` — Node / textContent / works on a text node
+- verified: `model/test/test-node.ts` — Node / textContent / works on a nested element
+- verified: `model/test/test-node.ts` — Node / check / notices invalid content
+- verified: `model/test/test-node.ts` — Node / check / notices marks in wrong places
+- verified: `model/test/test-node.ts` — Node / check / notices incorrect sets of marks
+- verified: `model/test/test-node.ts` — Node / check / notices wrong attribute types
+- verified: `model/test/test-node.ts` — Node / from / wraps a single node
+- verified: `model/test/test-node.ts` — Node / from / wraps an array
+- verified: `model/test/test-node.ts` — Node / from / preserves a fragment
+- verified: `model/test/test-node.ts` — Node / from / accepts null
+- verified: `model/test/test-node.ts` — Node / from / joins adjacent text
+- verified: `model/test/test-node.ts` — Node / toJSON / can serialize a simple node
+- verified: `model/test/test-node.ts` — Node / toJSON / can serialize marks
+- verified: `model/test/test-node.ts` — Node / toJSON / can serialize inline leaf nodes
+- verified: `model/test/test-node.ts` — Node / toJSON / can serialize block leaf nodes
+- verified: `model/test/test-node.ts` — Node / toJSON / can serialize nested nodes
+- verified: `model/test/test-node.ts` — Node / toString / should have the default toString method [text]
+- verified: `model/test/test-node.ts` — Node / toString / should have the default toString method [br]
+- verified: `model/test/test-node.ts` — Node / toString / should be able to redefine it from NodeSpec by specifying toDebugString method
+- verified: `model/test/test-node.ts` — Node / toString / should be respected by Fragment
+- verified: `model/test/test-node.ts` — Node / leafText / should custom the textContent of a leaf node
+- verified: `model/test/test-replace.ts` — Node / replace / joins on delete
+- verified: `model/test/test-replace.ts` — Node / replace / merges matching blocks
+- verified: `model/test/test-replace.ts` — Node / replace / merges when adding text
+- verified: `model/test/test-replace.ts` — Node / replace / can insert text
+- verified: `model/test/test-replace.ts` — Node / replace / doesn't merge non-matching blocks
+- verified: `model/test/test-replace.ts` — Node / replace / can merge a nested node
+- verified: `model/test/test-replace.ts` — Node / replace / can replace within a block
+- verified: `model/test/test-replace.ts` — Node / replace / can insert a lopsided slice
+- verified: `model/test/test-replace.ts` — Node / replace / can insert a deep, lopsided slice
+- verified: `model/test/test-replace.ts` — Node / replace / can merge multiple levels
+- verified: `model/test/test-replace.ts` — Node / replace / can merge multiple levels while inserting
+- verified: `model/test/test-replace.ts` — Node / replace / can insert a split
+- verified: `model/test/test-replace.ts` — Node / replace / can insert a deep split
+- verified: `model/test/test-replace.ts` — Node / replace / can add a split one level up
+- verified: `model/test/test-replace.ts` — Node / replace / keeps the node type of the left node
+- verified: `model/test/test-replace.ts` — Node / replace / keeps the node type even when empty
+- verified: `model/test/test-replace.ts` — Node / replace / doesn't allow the left side to be too deep
+- verified: `model/test/test-replace.ts` — Node / replace / doesn't allow a depth mismatch
+- verified: `model/test/test-replace.ts` — Node / replace / rejects a bad fit
+- verified: `model/test/test-replace.ts` — Node / replace / rejects unjoinable content
+- verified: `model/test/test-replace.ts` — Node / replace / rejects an unjoinable delete
+- verified: `model/test/test-replace.ts` — Node / replace / check content validity
+- verified: `model/test/test-resolve.ts` — Node / resolve / should reflect the document structure
+- verified: `model/test/test-resolve.ts` — Node / resolve / has a working posAtIndex method
+- verified: `model/test/test-slice.ts` — Node / slice / can cut half a paragraph
+- verified: `model/test/test-slice.ts` — Node / slice / can cut to the end of a pragraph
+- verified: `model/test/test-slice.ts` — Node / slice / leaves off extra content
+- verified: `model/test/test-slice.ts` — Node / slice / preserves styles
+- verified: `model/test/test-slice.ts` — Node / slice / can cut multiple blocks
+- verified: `model/test/test-slice.ts` — Node / slice / can cut to a top-level position
+- verified: `model/test/test-slice.ts` — Node / slice / can cut to a deep position
+- verified: `model/test/test-slice.ts` — Node / slice / can cut everything after a position
+- verified: `model/test/test-slice.ts` — Node / slice / can cut from the start of a textblock
+- verified: `model/test/test-slice.ts` — Node / slice / leaves off extra content before
+- verified: `model/test/test-slice.ts` — Node / slice / preserves styles after cut
+- verified: `model/test/test-slice.ts` — Node / slice / preserves styles started after cut
+- verified: `model/test/test-slice.ts` — Node / slice / can cut from a top-level position
+- verified: `model/test/test-slice.ts` — Node / slice / can cut from a deep position
+- verified: `model/test/test-slice.ts` — Node / slice / can cut part of a text node
+- verified: `model/test/test-slice.ts` — Node / slice / can cut across paragraphs
+- verified: `model/test/test-slice.ts` — Node / slice / can cut part of marked text
+- verified: `model/test/test-slice.ts` — Node / slice / can cut across different depths
+- verified: `model/test/test-slice.ts` — Node / slice / can cut between deeply nested nodes
+- verified: `model/test/test-slice.ts` — Node / slice / can include parents
+- verified: `schema-list/test/test-commands.ts` — wrapInList / can wrap a paragraph [step replay: 1/1]
+- verified: `schema-list/test/test-commands.ts` — wrapInList / can wrap a nested paragraph [step replay: 1/1]
+- verified: `schema-list/test/test-commands.ts` — wrapInList / can wrap multiple paragraphs [step replay: 2/2]
+- verified: `schema-list/test/test-commands.ts` — wrapInList / doesn't wrap the first paragraph in a list item
+- verified: `schema-list/test/test-commands.ts` — wrapInList / doesn't wrap the first para in a different type of list item
+- verified: `schema-list/test/test-commands.ts` — wrapInList / does wrap the second paragraph in a list item [step replay: 1/1]
+- verified: `schema-list/test/test-commands.ts` — wrapInList / joins with the list item above when wrapping its first paragraph [step replay: 1/1]
+- verified: `schema-list/test/test-commands.ts` — wrapInList / only splits items where valid
+- verified: `schema-list/test/test-commands.ts` — wrapInList / can wrap lists that may start with lists
+- verified: `schema-list/test/test-commands.ts` — splitListItem / has no effect outside of a list
+- verified: `schema-list/test/test-commands.ts` — splitListItem / has no effect on the top level
+- verified: `schema-list/test/test-commands.ts` — splitListItem / can split a list item [step replay: 1/1]
+- verified: `schema-list/test/test-commands.ts` — splitListItem / can split a list item at the end [step replay: 1/1]
+- verified: `schema-list/test/test-commands.ts` — splitListItem / deletes selected content [step replay: 2/2]
+- verified: `schema-list/test/test-commands.ts` — splitListItem / splits when lifting from a nested list [step replay: 1/1]
+- verified: `schema-list/test/test-commands.ts` — splitListItem / can lift from a continued nested list item [step replay: 1/1]
+- verified: `schema-list/test/test-commands.ts` — splitListItem / correctly lifts an entirely empty sublist [step replay: 1/1]
+- verified: `schema-list/test/test-commands.ts` — liftListItem / can lift from a nested list [step replay: 2/2]
+- verified: `schema-list/test/test-commands.ts` — liftListItem / can lift two items from a nested list [step replay: 1/1]
+- verified: `schema-list/test/test-commands.ts` — liftListItem / can lift two items from a nested three-item list [step replay: 2/2]
+- verified: `schema-list/test/test-commands.ts` — liftListItem / can lift an item out of a list [step replay: 1/1]
+- verified: `schema-list/test/test-commands.ts` — liftListItem / can lift two items out of a list [step replay: 2/2]
+- verified: `schema-list/test/test-commands.ts` — liftListItem / can lift three items from the middle of a list [step replay: 3/3]
+- verified: `schema-list/test/test-commands.ts` — liftListItem / can lift the first item from a list [step replay: 1/1]
+- verified: `schema-list/test/test-commands.ts` — liftListItem / can lift the last item from a list [step replay: 1/1]
+- verified: `schema-list/test/test-commands.ts` — liftListItem / joins adjacent lists when lifting an item with subitems [step replay: 3/3]
+- verified: `schema-list/test/test-commands.ts` — liftListItem / only joins adjacent lists when lifting if their types match [step replay: 2/2]
+- verified: `schema-list/test/test-commands.ts` — sinkListItem / can wrap a simple item in a list [step replay: 1/1]
+- verified: `schema-list/test/test-commands.ts` — sinkListItem / won't wrap the first item in a sublist
+- verified: `schema-list/test/test-commands.ts` — sinkListItem / will move an item's content into the item above [step replay: 1/1]
+- verified: `schema-list/test/test-commands.ts` — multiple item types / can split an item of either type
+- verified: `schema-list/test/test-commands.ts` — multiple item types / uses the split item's type when given attributes
+- verified: `schema-list/test/test-commands.ts` — multiple item types / splits an outer item of a different type when lifting from a nested list
+- verified: `schema-list/test/test-commands.ts` — multiple item types / can lift into an outer item of a different type
+- verified: `schema-list/test/test-commands.ts` — multiple item types / keeps item types when lifting an item with siblings after it
+- verified: `schema-list/test/test-commands.ts` — multiple item types / can sink an item in a list that starts with another type
+- verified: `schema-list/test/test-commands.ts` — multiple item types / can sink an item into a nested list of mixed types
+- verified: `schema-list/test/test-commands.ts` — multiple item types / ignores item types that weren't given
+- verified: `state/test/test-selection.ts` — Selection / should follow changes [step replay: 3/3]
+- verified: `state/test/test-selection.ts` — Selection / should move after inserted content [step replay: 1/1]
+- verified: `state/test/test-selection.ts` — Selection / moves after an inserted leaf node [step replay: 2/2]
+- verified: `state/test/test-selection.ts` — Selection / allows typing over a leaf node [step replay: 1/1]
+- verified: `state/test/test-selection.ts` — Selection / allows deleting a selected block [step replay: 4/4]
+- verified: `state/test/test-selection.ts` — Selection / preserves the marks of a deleted selection [step replay: 1/1]
+- verified: `state/test/test-selection.ts` — Selection / doesn't preserve non-inclusive marks of a deleted selection [step replay: 1/1]
+- verified: `state/test/test-selection.ts` — Selection / doesn't preserve marks when deleting a selection at the end of a block [step replay: 1/1]
+- verified: `state/test/test-selection.ts` — Selection / drops non-inclusive marks at the end of a deleted span when appropriate [step replay: 1/1]
+- verified: `state/test/test-selection.ts` — Selection / keeps non-inclusive marks when still inside them [step replay: 1/1]
+- verified: `state/test/test-selection.ts` — Selection / preserves marks when typing over marked text [step replay: 2/2]
+- verified: `state/test/test-selection.ts` — Selection / allows deleting a leaf [step replay: 2/2]
+- verified: `state/test/test-selection.ts` — Selection / properly handles deleting the selection [step replay: 3/3]
+- verified: `state/test/test-selection.ts` — Selection / can replace inline selections [step replay: 3/3]
+- verified: `state/test/test-selection.ts` — Selection / can replace a block selection [step replay: 2/2]
+- verified: `state/test/test-selection.ts` — Selection / puts the cursor after the inserted text when inserting a list item [step replay: 1/1]
+- verified: `state/test/test-selection.ts` — TextSelection.between / uses arguments when possible
+- verified: `state/test/test-selection.ts` — TextSelection.between / will adjust when necessary
+- verified: `state/test/test-selection.ts` — TextSelection.between / uses bias when adjusting
+- verified: `state/test/test-selection.ts` — TextSelection.between / will fall back to a node selection
+- verified: `state/test/test-selection.ts` — TextSelection.between / will collapse towards the other argument
+- verified: `state/test/test-state.ts` — State / creates a default doc
+- verified: `state/test/test-state.ts` — State / creates a default selection
+- verified: `state/test/test-state.ts` — State / applies transform transactions [step replay: 1/1]
+- verified: `state/test/test-state.ts` — State / supports plugin fields
+- verified: `state/test/test-state.ts` — State / can be serialized to JSON
+- verified: `state/test/test-state.ts` — State / supports specifying and persisting storedMarks
+- verified: `state/test/test-state.ts` — State / supports reconfiguration
+- verified: `state/test/test-state.ts` — State / allows plugins to filter transactions [step replay: 2/2]
+- verified: `state/test/test-state.ts` — State / allows plugins to append transactions [step replay: 2/2]
+- verified: `state/test/test-state.ts` — State / stores a reference to a root transaction for appended transactions [step replay: 2/2]
+- verified: `state/test/test-state.ts` — State / supports JSON.stringify toJSON arguments
+- verified: `state/test/test-state.ts` — Plugin / calls prop functions bound to the plugin
+- verified: `state/test/test-state.ts` — Plugin / can be found by key
+- verified: `state/test/test-state.ts` — Plugin / generates new keys
+- verified: `transform/test/test-droppoint.ts` — dropPoint / finds a point right at the given location
+- verified: `transform/test/test-droppoint.ts` — dropPoint / finds a point in a parent node
+- verified: `transform/test/test-droppoint.ts` — dropPoint / prefers the side closer to the given position
+- verified: `transform/test/test-droppoint.ts` — dropPoint / will try the position on the other side of a parent
+- verified: `transform/test/test-droppoint.ts` — dropPoint / allows the slice to be wrapped
+- verified: `transform/test/test-droppoint.ts` — dropPoint / prefers positions that don't require wrapping
+- verified: `transform/test/test-invert.ts` — Step.invert / reverts to the previous document [step replay: 3176/3176]
+- verified: `transform/test/test-invert.ts` — Step.invert / reverts accurately when mapped [step replay: 2695/2695]
+- verified: `transform/test/test-mapping.ts` — Mapping / can map through a single insertion
+- verified: `transform/test/test-mapping.ts` — Mapping / can map through a single deletion
+- verified: `transform/test/test-mapping.ts` — Mapping / can map through a single replace
+- verified: `transform/test/test-mapping.ts` — Mapping / can map through a mirrorred delete-insert
+- verified: `transform/test/test-mapping.ts` — Mapping / cap map through a mirrorred insert-delete
+- verified: `transform/test/test-mapping.ts` — Mapping / can map through an delete-insert with an insert in between
+- verified: `transform/test/test-mapping.ts` — Mapping / assigns the correct deleted flags when deletions happen before
+- verified: `transform/test/test-mapping.ts` — Mapping / assigns the correct deleted flags when deletions happen after
+- verified: `transform/test/test-mapping.ts` — Mapping / assigns the correct deleted flags when deletions happen across
+- verified: `transform/test/test-mapping.ts` — Mapping / assigns the correct deleted flags when deletions happen around
+- verified: `transform/test/test-mapping.ts` — Mapping / doesn't assign deleted flags for insertions
+- verified: `transform/test/test-mapping.ts` — Mapping / can slice a mapping
+- verified: `transform/test/test-mapping.ts` — Mapping / can append a sliced mapping
+- verified: `transform/test/test-mapping.ts` — Mapping / preserves mirror information when appending sliced mappings
+- verified: `transform/test/test-mapping.ts` — Mapping / can invert a sliced mapping
+- verified: `transform/test/test-replace_step.ts` — ReplaceAroundStep / verifies that the inserted content fits [step replay: 1/1]
+- verified: `transform/test/test-replace_step.ts` — ReplaceAroundStep / considers slice openness when verifying content fit [step replay: 1/1]
+- verified: `transform/test/test-replace_step.ts` — ReplaceAroundStep / map / drops a collapsed range mapped over an insertion at 0 [step replay: 1/1]
+- verified: `transform/test/test-replace_step.ts` — ReplaceAroundStep / map / drops a collapsed range mapped over an insertion at 5 [step replay: 1/1]
+- verified: `transform/test/test-replace_step.ts` — ReplaceAroundStep / map / doesn't break wrap steps on insertions [step replay: 3/3]
+- verified: `transform/test/test-replace_step.ts` — ReplaceAroundStep / map / doesn't overwrite content inserted at start of unwrap step [step replay: 3/3]
+- verified: `transform/test/test-step.ts` — Step / merge / merges typing changes [step replay: 3/3]
+- verified: `transform/test/test-step.ts` — Step / merge / merges inverse typing [step replay: 3/3]
+- verified: `transform/test/test-step.ts` — Step / merge / doesn't merge separated typing
+- verified: `transform/test/test-step.ts` — Step / merge / doesn't merge inverted separated typing
+- verified: `transform/test/test-step.ts` — Step / merge / merges adjacent backspaces [step replay: 3/3]
+- verified: `transform/test/test-step.ts` — Step / merge / merges adjacent deletes [step replay: 3/3]
+- verified: `transform/test/test-step.ts` — Step / merge / doesn't merge separate backspaces
+- verified: `transform/test/test-step.ts` — Step / merge / merges backspace and type [step replay: 3/3]
+- verified: `transform/test/test-step.ts` — Step / merge / merges longer adjacent inserts [step replay: 3/3]
+- verified: `transform/test/test-step.ts` — Step / merge / merges inverted longer inserts [step replay: 3/3]
+- verified: `transform/test/test-step.ts` — Step / merge / merges longer deletes [step replay: 3/3]
+- verified: `transform/test/test-step.ts` — Step / merge / merges inverted longer deletes [step replay: 3/3]
+- verified: `transform/test/test-step.ts` — Step / merge / merges overwrites [step replay: 3/3]
+- verified: `transform/test/test-step.ts` — Step / merge / merges adding adjacent styles [step replay: 3/3]
+- verified: `transform/test/test-step.ts` — Step / merge / merges adding overlapping styles [step replay: 3/3]
+- verified: `transform/test/test-step.ts` — Step / merge / doesn't merge separate styles
+- verified: `transform/test/test-step.ts` — Step / merge / merges removing adjacent styles [step replay: 3/3]
+- verified: `transform/test/test-step.ts` — Step / merge / merges removing overlapping styles [step replay: 3/3]
+- verified: `transform/test/test-step.ts` — Step / merge / doesn't merge removing separate styles
+- verified: `transform/test/test-structure.ts` — canSplit / can't at start
+- verified: `transform/test/test-structure.ts` — canSplit / can't in head
+- verified: `transform/test/test-structure.ts` — canSplit / can by making head a para
+- verified: `transform/test/test-structure.ts` — canSplit / can't on top level
+- verified: `transform/test/test-structure.ts` — canSplit / can in regular para
+- verified: `transform/test/test-structure.ts` — canSplit / can't at start of section
+- verified: `transform/test/test-structure.ts` — canSplit / can't in section head
+- verified: `transform/test/test-structure.ts` — canSplit / can if also splitting the section
+- verified: `transform/test/test-structure.ts` — canSplit / can if making the remaining head a para
+- verified: `transform/test/test-structure.ts` — canSplit / can't after the section head
+- verified: `transform/test/test-structure.ts` — canSplit / can in the first section para
+- verified: `transform/test/test-structure.ts` — canSplit / can't in the figure caption
+- verified: `transform/test/test-structure.ts` — canSplit / can't if it also splits the figure
+- verified: `transform/test/test-structure.ts` — canSplit / can't after the figure caption
+- verified: `transform/test/test-structure.ts` — canSplit / can in the first para in a quote
+- verified: `transform/test/test-structure.ts` — canSplit / can if it also splits the quote
+- verified: `transform/test/test-structure.ts` — canSplit / can't at the end of the document
+- verified: `transform/test/test-structure.ts` — canSplit / doesn't return true when the split-off content doesn't fit in the given node type
+- verified: `transform/test/test-structure.ts` — liftTarget / can't at the start of the doc
+- verified: `transform/test/test-structure.ts` — liftTarget / can't in the heading
+- verified: `transform/test/test-structure.ts` — liftTarget / can't in a subsection para
+- verified: `transform/test/test-structure.ts` — liftTarget / can't in a figure caption
+- verified: `transform/test/test-structure.ts` — liftTarget / can from a quote
+- verified: `transform/test/test-structure.ts` — liftTarget / can't in a section head
+- verified: `transform/test/test-structure.ts` — liftTarget / notices unliftable content after or before
+- verified: `transform/test/test-structure.ts` — findWrapping / can wrap the whole doc in a section
+- verified: `transform/test/test-structure.ts` — findWrapping / can't wrap a head before a para in a section
+- verified: `transform/test/test-structure.ts` — findWrapping / can wrap a top paragraph in a quote
+- verified: `transform/test/test-structure.ts` — findWrapping / can't wrap a section head in a quote
+- verified: `transform/test/test-structure.ts` — findWrapping / can wrap a figure in a quote
+- verified: `transform/test/test-structure.ts` — findWrapping / can't wrap a head in a figure
+- verified: `transform/test/test-structure.ts` — Transform / replace / automatically adds a heading to a section
+- verified: `transform/test/test-structure.ts` — Transform / replace / suppresses impossible inputs
+- verified: `transform/test/test-structure.ts` — Transform / replace / adds necessary nodes to the left
+- verified: `transform/test/test-structure.ts` — Transform / replace / adds a caption to a figure
+- verified: `transform/test/test-structure.ts` — Transform / replace / adds an image to a figure
+- verified: `transform/test/test-structure.ts` — Transform / replace / can join figures
+- verified: `transform/test/test-structure.ts` — Transform / replace / adds necessary nodes to a parent node
+- verified: `transform/test/test-trans.ts` — Transform / addMark / should add a mark [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / addMark / should only add a mark once [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / addMark / should join overlapping marks [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / addMark / should overwrite marks with different attributes [step replay: 3/3]
+- verified: `transform/test/test-trans.ts` — Transform / addMark / can add a mark in a nested node [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / addMark / can add a mark across blocks [step replay: 6/6]
+- verified: `transform/test/test-trans.ts` — Transform / addMark / does not remove non-excluded marks of the same type
+- verified: `transform/test/test-trans.ts` — Transform / addMark / can remove multiple excluded marks
+- verified: `transform/test/test-trans.ts` — Transform / removeMark / can cut a gap [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / removeMark / doesn't do anything when there's no mark
+- verified: `transform/test/test-trans.ts` — Transform / removeMark / can remove marks from nested nodes [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / removeMark / can remove a link [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / removeMark / doesn't remove a non-matching link
+- verified: `transform/test/test-trans.ts` — Transform / removeMark / can remove across blocks [step replay: 6/6]
+- verified: `transform/test/test-trans.ts` — Transform / removeMark / can remove everything [step replay: 6/6]
+- verified: `transform/test/test-trans.ts` — Transform / removeMark / can remove more than one mark of the same type from a block
+- verified: `transform/test/test-trans.ts` — Transform / insert / can insert a break [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / insert / can insert an empty paragraph at the top [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / insert / can insert two block nodes [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / insert / can insert at the end of a blockquote [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / insert / can insert at the start of a blockquote [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / insert / will wrap a node with the suitable parent [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / delete / can delete a word [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / delete / preserves content constraints [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / delete / preserves positions after the range [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / delete / doesn't join incompatible nodes [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / delete / doesn't join when marks are incompatible [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / join / can join blocks [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / join / can join compatible blocks [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / join / can join nested blocks [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / join / can join lists [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / join / can join list items [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / join / can join textblocks [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / join / converts newlines to line breaks
+- verified: `transform/test/test-trans.ts` — Transform / join / converts line breaks to newlines
+- verified: `transform/test/test-trans.ts` — Transform / split / can split a textblock [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / split / correctly maps positions [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / split / can split two deep [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / split / can split three deep [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / split / can split at end [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / split / can split at start [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / split / can split inside a list item [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / split / can split a list item [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / split / respects the type param [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / split / preserves content constraints before [step replay: 1/1]
+- verified: `transform/test/test-trans.ts` — Transform / split / preserves content constraints after [step replay: 1/1]
+- verified: `transform/test/test-trans.ts` — Transform / lift / can lift a block out of the middle of its parent [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / lift / can lift a block from the start of its parent [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / lift / can lift a block from the end of its parent [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / lift / can lift a single child [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / lift / can lift multiple blocks [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / lift / finds a valid range from a lopsided selection [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / lift / can lift from a nested node [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / lift / can lift from a list [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / lift / can lift from the end of a list [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / wrap / can wrap in a blockquote [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / wrap / can wrap two paragraphs [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / wrap / can wrap in a list [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / wrap / can wrap in a nested list [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / wrap / includes half-covered parent nodes [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / setBlockType / can change a single textblock [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / setBlockType / can change multiple blocks [step replay: 6/6]
+- verified: `transform/test/test-trans.ts` — Transform / setBlockType / can change a wrapped block [step replay: 4/4]
+- verified: `transform/test/test-trans.ts` — Transform / setBlockType / clears markup when necessary [step replay: 4/4]
+- verified: `transform/test/test-trans.ts` — Transform / setBlockType / removes non-allowed nodes [step replay: 6/6]
+- verified: `transform/test/test-trans.ts` — Transform / setBlockType / removes newlines in non-code [step replay: 6/6]
+- verified: `transform/test/test-trans.ts` — Transform / setBlockType / only clears markup when needed [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / setBlockType / works after another step [step replay: 4/4]
+- verified: `transform/test/test-trans.ts` — Transform / setBlockType / skips nodes that can't be changed due to constraints [step replay: 6/6]
+- verified: `transform/test/test-trans.ts` — Transform / setBlockType / converts newlines to linebreak replacements when appropriate
+- verified: `transform/test/test-trans.ts` — Transform / setBlockType / converts linebreak replacements to newlines when appropriate
+- verified: `transform/test/test-trans.ts` — Transform / setBlockType / can base attributes on previous attributes [step replay: 4/4]
+- verified: `transform/test/test-trans.ts` — Transform / setNodeMarkup / can change a textblock [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / setNodeMarkup / can change an inline node [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replace / can delete text [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replace / can join blocks [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replace / can delete right-leaning lopsided regions [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replace / can delete left-leaning lopsided regions [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replace / can overwrite text [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replace / can insert text [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replace / can add a textblock [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replace / can insert while joining textblocks [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replace / will match open list items [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replace / merges blocks across deleted content [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replace / can merge text down from nested nodes [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replace / can merge text up into nested nodes [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replace / will join multiple levels when possible [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replace / can replace a piece of text [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replace / respects open empty nodes at the edges [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replace / can completely overwrite a paragraph [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replace / joins marks [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replace / can replace text with a break [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replace / can join different blocks [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replace / can restore a list parent [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replace / can restore a list parent and join text after it [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replace / can insert into an empty block [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replace / doesn't change the nesting of blocks after the selection [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replace / can close a parent node [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replace / accepts lopsided regions [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replace / can close nested parent nodes [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replace / will close open nodes to the right [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replace / can delete the whole document [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replace / preserves an empty parent to the left [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replace / drops an empty parent to the right [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replace / drops an empty node at the start of the slice [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replace / drops an empty node at the end of the slice [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replace / does nothing when given an unfittable slice
+- verified: `transform/test/test-trans.ts` — Transform / replace / doesn't drop content when things only fit at the top level [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replace / preserves openEnd when top isn't placed [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replace / will auto-close a list item when it fits in a list [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replace / finds the proper openEnd value when unwrapping a deep slice [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replace / preserves marks on block nodes
+- verified: `transform/test/test-trans.ts` — Transform / replace / preserves marks on open slice block nodes
+- verified: `transform/test/test-trans.ts` — Transform / replace / can unwrap a paragraph when replacing into a strict schema
+- verified: `transform/test/test-trans.ts` — Transform / replace / can unwrap a body after a placed node
+- verified: `transform/test/test-trans.ts` — Transform / replace / can wrap a paragraph in a body, even when it's not the first node
+- verified: `transform/test/test-trans.ts` — Transform / replace / can split a fragment and place its children in different parents
+- verified: `transform/test/test-trans.ts` — Transform / replace / will insert filler nodes before a node when necessary
+- verified: `transform/test/test-trans.ts` — Transform / replace / doesn't fail when moving text would solve an unsatisfied content constraint
+- verified: `transform/test/test-trans.ts` — Transform / replace / doesn't fail when pasting a half-open slice with a title and a code block into an empty title
+- verified: `transform/test/test-trans.ts` — Transform / replace / doesn't fail when pasting a half-open slice with a heading and a code block into an empty title
+- verified: `transform/test/test-trans.ts` — Transform / replace / can handle replacing in nodes with fixed content
+- verified: `transform/test/test-trans.ts` — Transform / replace / keeps isolating nodes together
+- verified: `transform/test/test-trans.ts` — Transform / replace / won't try to open a leaf node
+- verified: `transform/test/test-trans.ts` — Transform / replace / can extend the fitting frontier with nodes open at both sides
+- verified: `transform/test/test-trans.ts` — Transform / replaceRange / replaces inline content [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replaceRange / replaces an empty paragraph with a heading [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replaceRange / replaces a fully selected paragraph with a heading [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replaceRange / recreates a list when overwriting a paragraph [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replaceRange / drops context when it doesn't fit [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replaceRange / can replace a node when endpoints are in different children [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replaceRange / keeps defining context when inserting at the start of a textblock [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replaceRange / keeps defining context when it doesn't matches the parent markup
+- verified: `transform/test/test-trans.ts` — Transform / replaceRange / drops defining context when it matches the parent structure [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replaceRange / drops defining context when it matches the parent structure in a nested context [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replaceRange / drops defining context when it matches the parent structure in a deep nested context [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replaceRange / closes open nodes at the start [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replaceRangeWith / can insert an inline node [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replaceRangeWith / can replace content with an inline node [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replaceRangeWith / can replace a block node with an inline node [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replaceRangeWith / can replace a block node with a block node [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replaceRangeWith / can insert a block quote in the middle of text [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replaceRangeWith / can replace empty parents with a block node [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replaceRangeWith / can move an inserted block forward out of parent nodes [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / replaceRangeWith / can move an inserted block backward out of parent nodes [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / deleteRange / deletes the given range [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / deleteRange / deletes empty parent nodes [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / deleteRange / doesn't delete parent nodes that can be empty [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / deleteRange / is okay with deleting empty ranges
+- verified: `transform/test/test-trans.ts` — Transform / deleteRange / will delete a whole covered node even if selection ends are in different nodes [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / deleteRange / leaves wrapping textblock when deleting all text in it [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / deleteRange / expands to cover the whole parent node [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / deleteRange / expands to cover the whole document [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / deleteRange / doesn't expand beyond same-depth textblocks [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / deleteRange / deletes the open token when deleting from start to past end of block [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / deleteRange / doesn't delete the open token when the range end is at end of its own block [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / deleteRange / doesn't break text-joining by inappropriate expansion [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / deleteRange / will delete entire blocks when deleting from the start of one textblock to another [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / addNodeMark / adds a mark [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / addNodeMark / doesn't duplicate a mark [step replay: 1/1]
+- verified: `transform/test/test-trans.ts` — Transform / addNodeMark / replaces a mark [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / removeNodeMark / removes a mark [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / removeNodeMark / doesn't do anything when there is no mark
+- verified: `transform/test/test-trans.ts` — Transform / removeNodeMark / can remove a mark from multiple marks [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / removeNodeMark / can remove multiple instances of a mark type
+- verified: `transform/test/test-trans.ts` — Transform / setNodeAttribute / sets an attribute [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / setDocAttribute / sets an attribute
+- verified: `transform/test/test-trans.ts` — Transform / changedRange / returns null when there are no changes [step replay: 1/1]
+- verified: `transform/test/test-trans.ts` — Transform / changedRange / returns a range when something changed [step replay: 1/1]
+- verified: `transform/test/test-trans.ts` — Transform / changedRange / can handle multiple steps that affect each other's position [step replay: 3/3]
+- verified: `transform/test/test-trans.ts` — Transform / changedRange / properly adjusts for deletions before an earlier step [step replay: 2/2]
+- verified: `transform/test/test-trans.ts` — Transform / drops steps that produce invalid content
