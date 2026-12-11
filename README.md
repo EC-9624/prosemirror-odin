@@ -10,7 +10,7 @@ conformance test harness.
 > **Disclaimer:** This project was built heavily with AI coding agents. Correctness is
 > checked mechanically against pinned upstream ProseMirror packages via the differential
 > harness, all 703 headless upstream test cases, strict `odin check -vet`, and zero-leak
-> memory tracking — review carefully before relying on it in production.
+> memory tracking — use at your own risk.
 
 ## Packages & Conformance
 
